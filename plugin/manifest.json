@@ -1,0 +1,10 @@
+{
+  "id": "obsidian-flash-cards",
+  "name": "Flash Cards Presenter",
+  "version": "0.1.0",
+  "minAppVersion": "1.5.0",
+  "description": "Exibe flashcards na sidebar direita a partir do markdown ativo.",
+  "author": "Ray Souza",
+  "authorUrl": "",
+  "isDesktopOnly": false
+}

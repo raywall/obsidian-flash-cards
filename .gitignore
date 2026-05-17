@@ -1,0 +1,6 @@
+.DS_Store
+.instructions
+flashcard.html
+plugin/node_modules/
+bin/
+app/
