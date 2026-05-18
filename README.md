@@ -4,6 +4,8 @@ Plugin para Obsidian que exibe flashcards na sidebar direita a partir da nota ma
 
 O codigo do plugin fica em `plugin/` e os artefatos gerados ficam em `bin/`.
 
+A versao mobile iPhone fica em `app/FlashCardsMobile.xcodeproj`.
+
 ## Formato esperado
 
 Crie cards usando titulos com `CARD`:
