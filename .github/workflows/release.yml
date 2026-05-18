@@ -1,11 +1,14 @@
 name: release
 
 on:
-  pull_request:
+  push:
     branches:
       - main
-    types:
-      - closed
+  # pull_request:
+  #   branches:
+  #     - main
+  #   types:
+  #     - closed
   workflow_dispatch:
     inputs:
       version:
