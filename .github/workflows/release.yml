@@ -1,0 +1,87 @@
+name: release
+
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - closed
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Tag da release, por exemplo v1.0.0. Se vazio, uma tag automatica sera criada."
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: criar release do plugin obsidian
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true
+
+    steps:
+      - name: baixar codigo
+        uses: actions/checkout@v4
+
+      - name: configurar node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: plugin/package-lock.json
+
+      - name: instalar dependencias
+        shell: bash
+        run: npm ci --prefix plugin
+
+      - name: definir versao
+        id: version
+        shell: bash
+        run: |
+          if [ -n "${{ inputs.version }}" ]; then
+            version="${{ inputs.version }}"
+          else
+            version="v$(date -u +'%Y.%m.%d')-${GITHUB_RUN_NUMBER}"
+          fi
+
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+      - name: gerar build do plugin
+        shell: bash
+        run: |
+          make build
+
+          test -f bin/main.js
+          test -f bin/manifest.json
+          test -f bin/styles.css
+          test -f bin/versions.json
+
+      - name: preparar pacote
+        shell: bash
+        run: |
+          mkdir -p "dist/obsidian-flash-cards"
+          cp bin/main.js "dist/obsidian-flash-cards/main.js"
+          cp bin/manifest.json "dist/obsidian-flash-cards/manifest.json"
+          cp bin/styles.css "dist/obsidian-flash-cards/styles.css"
+          cp bin/versions.json "dist/obsidian-flash-cards/versions.json"
+
+          tar -czf "obsidian-flash-cards-${{ steps.version.outputs.version }}.tar.gz" -C dist obsidian-flash-cards
+          (cd dist && zip -r "../obsidian-flash-cards-${{ steps.version.outputs.version }}.zip" obsidian-flash-cards)
+
+      - name: criar release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          gh release create "${{ steps.version.outputs.version }}" \
+            "bin/main.js#main.js" \
+            "bin/manifest.json#manifest.json" \
+            "bin/styles.css#styles.css" \
+            "bin/versions.json#versions.json" \
+            "obsidian-flash-cards-${{ steps.version.outputs.version }}.tar.gz" \
+            "obsidian-flash-cards-${{ steps.version.outputs.version }}.zip" \
+            --title "obsidian-flash-cards ${{ steps.version.outputs.version }}" \
+            --notes "Release gerada a partir do merge de PR na branch main contendo os arquivos do plugin Obsidian em bin/."
